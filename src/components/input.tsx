@@ -1,4 +1,4 @@
-import { ComponentPropsWithoutRef } from "react";
+import { ComponentPropsWithoutRef, forwardRef } from "react";
 
 type InputProps = {
     label: string;
@@ -6,12 +6,14 @@ type InputProps = {
 } & ComponentPropsWithoutRef<'input'>;
 
 
-export default function Input({label, id, ...props}: InputProps) {
+const Input = forwardRef<HTMLInputElement, InputProps>(function Input({label, id, ...props}: InputProps, ref) {
     return (
         <p>
             <label htmlFor={id}>{label}</label>
-            <input id={id} type="text" {...props} />
+            <input id={id} type="text" name={id} {...props} ref={ref}/>
         </p>
     );
 
-}
+});
+
+export default Input;
