@@ -1,19 +1,36 @@
-import { ComponentPropsWithoutRef } from "react"
+import { ComponentPropsWithoutRef, forwardRef, useRef } from "react"
 
+export type FormHandle = {
+    clear: () => void;
+}
 type FormProps = ComponentPropsWithoutRef<'form'> & {
     onSave: (value: unknown) => void;
 };
 
 
-export default function Form({onSave, children, ...otherProps}: FormProps){
+const Form = forwardRef<FormHandle, FormProps>(function Form({onSave, children, ...otherProps}: FormProps){
+
+const form = useRef<HTMLFormElement>(null);
+
+// useImperativeHandle(ref, () => {
+//     return {
+//         clear(){
+//             console.log('CLEARING FORM');
+//             form.current?.reset();
+//         }
+//     }
+// });
+
     function handleSubmit(event: React.FormEvent<HTMLFormElement>){
         event.preventDefault();
 
         const formData = new FormData(event.currentTarget);
         const data = Object.fromEntries(formData.entries());
-        onSave(data);
+        console.log('FORM SUBMITTING', data);
+        form.current?.reset();
 
     }
-        return <form onSubmit={handleSubmit}{...otherProps}>{children}</form>
+        return <form onSubmit={handleSubmit}{...otherProps} ref={form}>{children}</form>
 
-}
+});
+export default Form;
